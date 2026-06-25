@@ -1,0 +1,121 @@
+<div class="features-container">
+  <div class="features-header">
+    <div class="title-section">
+      <h3 class="flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg> Gestion des Inscriptions</h3>
+      <p class="subtitle">Inscrivez les élèves dans leurs classes respectives pour l'année en cours</p>
+    </div>
+    <button (click)="openCreateModal()" class="btn-primary flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg> Nouvelle Inscription</button>
+  </div>
+
+  <div class="search-section">
+    <input type="text" [value]="searchQuery()" (input)="onSearch($event)" placeholder="Rechercher par élève ou classe..." class="search-input">
+  </div>
+
+  @if (isLoading()) {
+    <div class="loader">
+      <div class="spinner"></div>
+      <p>Chargement des inscriptions...</p>
+    </div>
+  } @else {
+    @if (inscriptions().length === 0) {
+      <div class="empty-state">
+        <p class="flex-align-center justify-center">Aucune inscription enregistrée ou trouvée <svg class="icon" style="margin-left:8px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg></p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Élève</th>
+              <th>Classe</th>
+              <th>Année Scolaire</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ins of inscriptions(); track ins.id) {
+              <tr>
+                <td>#{{ ins.id }}</td>
+                <td class="font-semibold">{{ ins.etudiant?.prenom_etd }} {{ ins.etudiant?.nom_etd }}</td>
+                <td>
+                  <span class="classe-tag" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: #a7f3d0;">
+                    {{ ins.classe?.nom_classe }}
+                  </span>
+                </td>
+                <td>
+                  <span class="year-badge flex-align-center"><svg class="icon" style="margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg> {{ ins.annee_scolaire?.annee_debut }} - {{ ins.annee_scolaire?.annee_fin }}</span>
+                </td>
+                <td class="actions-cell">
+                  <button (click)="openEditModal(ins)" class="btn-action edit-btn" title="Modifier"><svg class="icon-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+                  <button (click)="deleteInscription(ins.id)" class="btn-action delete-btn" title="Supprimer"><svg class="icon-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- Modal Overlay -->
+  @if (showModal()) {
+    <div class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h4 class="flex-align-center">
+            @if (isEditing()) {
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> Modifier l'inscription
+            } @else {
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg> Inscrire un élève
+            }
+          </h4>
+          <button (click)="closeModal()" class="btn-close">✕</button>
+        </div>
+        
+        <form [formGroup]="inscriptionForm" (ngSubmit)="onSubmit()" class="modal-form">
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+
+          <div class="form-group">
+            <label for="etudiant_id">Élève / Étudiant</label>
+            <select id="etudiant_id" formControlName="etudiant_id" required>
+              <option value="">Sélectionner un élève</option>
+              @for (e of etudiants(); track e.id) {
+                <option [value]="e.id">{{ e.prenom_etd }} {{ e.nom_etd }} (Carte: {{ e.numCard }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="classe_id">Classe d'affectation</label>
+            <select id="classe_id" formControlName="classe_id" required>
+              <option value="">Sélectionner une classe</option>
+              @for (c of classes(); track c.id) {
+                <option [value]="c.id">{{ c.nom_classe }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="annee_scolaire_id">Année Scolaire</label>
+            <select id="annee_scolaire_id" formControlName="annee_scolaire_id" required>
+              <option value="">Sélectionner l'année</option>
+              @for (a of anneesScolaires(); track a.id) {
+                <option [value]="a.id">{{ a.annee_debut }} - {{ a.annee_fin }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeModal()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="inscriptionForm.invalid">
+              {{ isEditing() ? 'Mettre à jour' : 'Inscrire' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

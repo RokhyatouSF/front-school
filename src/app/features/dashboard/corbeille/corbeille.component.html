@@ -1,0 +1,265 @@
+<div class="features-container">
+  <div class="features-header">
+    <div class="title-section">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 8px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>Corbeille de Restauration</h3>
+      <p class="subtitle">Gérez et restaurez les éléments supprimés par erreur au sein de l'établissement</p>
+    </div>
+  </div>
+
+  <!-- Onglets de catégories -->
+  <div class="tabs-container">
+    <button (click)="changeTab('etudiants')" [class.active-tab]="activeTab() === 'etudiants'" class="tab-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+      Étudiants ({{ deletedItems().etudiants.length }})
+    </button>
+    <button (click)="changeTab('enseignants')" [class.active-tab]="activeTab() === 'enseignants'" class="tab-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      Enseignants ({{ deletedItems().enseignants.length }})
+    </button>
+    <button (click)="changeTab('notes')" [class.active-tab]="activeTab() === 'notes'" class="tab-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+      Notes ({{ deletedItems().notes.length }})
+    </button>
+    <button (click)="changeTab('bulletins')" [class.active-tab]="activeTab() === 'bulletins'" class="tab-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      Bulletins ({{ deletedItems().bulletins.length }})
+    </button>
+    <button (click)="changeTab('transactions')" [class.active-tab]="activeTab() === 'transactions'" class="tab-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+      Paiements ({{ deletedItems().transactions.length }})
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loader">
+      <div class="spinner"></div>
+      <p>Chargement des éléments de la corbeille...</p>
+    </div>
+  } @else {
+    <!-- Section Étudiants -->
+    @if (activeTab() === 'etudiants') {
+      @if (deletedItems().etudiants.length === 0) {
+        <div class="empty-state">
+          <p>Aucun étudiant dans la corbeille</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>Carte N°</th>
+                <th>Prénom & Nom</th>
+                <th>Classe</th>
+                <th>Email</th>
+                <th>Date Suppression</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (etd of deletedItems().etudiants; track etd.id) {
+                <tr>
+                  <td class="font-semibold" style="color: #ec4899;">{{ etd.numCard || '-' }}</td>
+                  <td class="font-semibold">{{ etd.prenom_etd }} {{ etd.nom_etd }}</td>
+                  <td>{{ etd.classe?.nom_classe || '-' }}</td>
+                  <td>{{ etd.email }}</td>
+                  <td style="color: var(--text-secondary);">{{ etd.deleted_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="actions-cell">
+                    <button (click)="restaurerElement('etudiant', etd.id)" class="btn-action restore-btn" title="Restaurer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                    <button (click)="supprimerDefinitivement('etudiant', etd.id)" class="btn-action delete-btn" title="Supprimer définitivement">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <!-- Section Enseignants -->
+    @if (activeTab() === 'enseignants') {
+      @if (deletedItems().enseignants.length === 0) {
+        <div class="empty-state">
+          <p>Aucun enseignant dans la corbeille</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>Matricule</th>
+                <th>Prénom & Nom</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Date Suppression</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ens of deletedItems().enseignants; track ens.id) {
+                <tr>
+                  <td class="font-semibold" style="color: #ec4899;">{{ ens.matricule }}</td>
+                  <td class="font-semibold">{{ ens.prenom_ens }} {{ ens.nom_ens }}</td>
+                  <td>{{ ens.email }}</td>
+                  <td>{{ ens.phone_ens || '-' }}</td>
+                  <td style="color: var(--text-secondary);">{{ ens.deleted_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="actions-cell">
+                    <button (click)="restaurerElement('enseignant', ens.id)" class="btn-action restore-btn" title="Restaurer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                    <button (click)="supprimerDefinitivement('enseignant', ens.id)" class="btn-action delete-btn" title="Supprimer définitivement">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <!-- Section Notes -->
+    @if (activeTab() === 'notes') {
+      @if (deletedItems().notes.length === 0) {
+        <div class="empty-state">
+          <p>Aucune note dans la corbeille</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>Étudiant</th>
+                <th>Matière / Classe</th>
+                <th>Semestre</th>
+                <th>Note</th>
+                <th>Date Suppression</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (n of deletedItems().notes; track n.id) {
+                <tr>
+                  <td class="font-semibold">{{ n.etudiant?.prenom_etd }} {{ n.etudiant?.nom_etd }}</td>
+                  <td>
+                    <div style="font-weight: 500;">{{ n.matiere?.nom_matiere || '-' }}</div>
+                    <div style="font-size: 11px; color: var(--text-secondary);">Classe: {{ n.classe?.nom_classe || '-' }}</div>
+                  </td>
+                  <td>{{ n.semestre?.nom_semestre || '-' }}</td>
+                  <td class="font-semibold" style="color: var(--primary-color);">{{ n.note }}/20</td>
+                  <td style="color: var(--text-secondary);">{{ n.deleted_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="actions-cell">
+                    <button (click)="restaurerElement('note', n.id)" class="btn-action restore-btn" title="Restaurer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                    <button (click)="supprimerDefinitivement('note', n.id)" class="btn-action delete-btn" title="Supprimer définitivement">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <!-- Section Bulletins -->
+    @if (activeTab() === 'bulletins') {
+      @if (deletedItems().bulletins.length === 0) {
+        <div class="empty-state">
+          <p>Aucun bulletin dans la corbeille</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>Étudiant</th>
+                <th>Classe</th>
+                <th>Semestre</th>
+                <th>Année Scolaire</th>
+                <th>Moyenne</th>
+                <th>Date Suppression</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of deletedItems().bulletins; track b.id) {
+                <tr>
+                  <td class="font-semibold">{{ b.etudiant?.prenom_etd }} {{ b.etudiant?.nom_etd }}</td>
+                  <td>{{ b.classe?.nom_classe || '-' }}</td>
+                  <td>{{ b.semestre?.nom_semestre || '-' }}</td>
+                  <td>{{ b.annee_scolaire?.annee_debut }} - {{ b.annee_scolaire?.annee_fin }}</td>
+                  <td class="font-semibold" style="color: var(--secondary-color);">{{ b.moyenne }}/20</td>
+                  <td style="color: var(--text-secondary);">{{ b.deleted_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="actions-cell">
+                    <button (click)="restaurerElement('bulletin', b.id)" class="btn-action restore-btn" title="Restaurer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                    <button (click)="supprimerDefinitivement('bulletin', b.id)" class="btn-action delete-btn" title="Supprimer définitivement">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <!-- Section Paiements (Transactions) -->
+    @if (activeTab() === 'transactions') {
+      @if (deletedItems().transactions.length === 0) {
+        <div class="empty-state">
+          <p>Aucun paiement dans la corbeille</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Montant</th>
+                <th>Moyen de Paiement</th>
+                <th>Téléphone</th>
+                <th>Statut</th>
+                <th>Date Suppression</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of deletedItems().transactions; track t.id) {
+                <tr>
+                  <td class="font-semibold" style="color: #6366f1;">{{ t.reference_paiement }}</td>
+                  <td class="font-semibold">{{ t.montant }} {{ t.devise }}</td>
+                  <td style="text-transform: uppercase;">{{ t.gateway }}</td>
+                  <td>{{ t.telephone || '-' }}</td>
+                  <td>
+                    <span [class]="t.statut === 'reussi' ? 'badge badge-success' : (t.statut === 'en_attente' ? 'badge badge-warning' : 'badge badge-danger')">
+                      {{ t.statut === 'reussi' ? 'Réussi' : (t.statut === 'en_attente' ? 'En attente' : 'Échoué') }}
+                    </span>
+                  </td>
+                  <td style="color: var(--text-secondary);">{{ t.deleted_at | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="actions-cell">
+                    <button (click)="restaurerElement('transaction', t.id)" class="btn-action restore-btn" title="Restaurer">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    </button>
+                    <button (click)="supprimerDefinitivement('transaction', t.id)" class="btn-action delete-btn" title="Supprimer définitivement">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,250 @@
+<div class="sa-layout">
+  <!-- Sidebar -->
+  <aside class="sa-sidebar">
+    <div class="sa-brand">
+      <span class="brand-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>
+      <div>
+        <h1 class="brand-title">Super Admin</h1>
+        <span class="brand-sub">Panneau de contrôle SaaS</span>
+      </div>
+    </div>
+
+    <nav class="sa-nav">
+      <button (click)="activeTab.set('ecoles')" [class.active]="activeTab() === 'ecoles'" class="nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+        Gestion des Écoles
+      </button>
+      <button (click)="activeTab.set('statistiques')" [class.active]="activeTab() === 'statistiques'" class="nav-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Statistiques Globales
+      </button>
+    </nav>
+
+    <div class="sa-footer">
+      <button (click)="goToDashboard()" class="btn-goto-dashboard">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Retour au Dashboard
+      </button>
+      <button (click)="logout()" class="btn-logout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="sa-main">
+    <header class="sa-header">
+      <div>
+        <h2>
+          @if (activeTab() === 'ecoles') {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px; vertical-align: -3px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>Gestion des Établissements
+          } @else {
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 10px; vertical-align: -3px;"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Statistiques Globales
+          }
+        </h2>
+        <p class="header-sub">Bienvenue, {{ authService.currentUser()?.name }} — Vue SaaS complète</p>
+      </div>
+    </header>
+
+    <div class="sa-content">
+
+      <!-- ===================== TAB: ÉCOLES ===================== -->
+      @if (activeTab() === 'ecoles') {
+        @if (isLoadingEcoles()) {
+          <div class="loading-box"><div class="spinner"></div><p>Chargement des établissements...</p></div>
+        } @else {
+          <div class="table-responsive">
+            <table class="premium-table">
+              <thead>
+                <tr>
+                  <th>Établissement</th>
+                  <th>Sous-domaine</th>
+                  <th>Statut</th>
+                  <th>Abonnement</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ecole of ecoles(); track ecole.id) {
+                  <tr>
+                    <td class="font-semibold">{{ ecole.nom }}</td>
+                    <td><code class="subdomain">{{ ecole.sous_domaine }}</code></td>
+                    <td>
+                      <span class="status-badge" [ngClass]="getStatutClass(ecole.statut)">
+                        {{ ecole.statut || 'actif' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="status-badge" [ngClass]="getAbonnementClass(ecole.statut_abonnement)">
+                        {{ ecole.statut_abonnement || 'essai' }}
+                      </span>
+                    </td>
+                    <td class="actions-cell">
+                      <button (click)="viewDetail(ecole)" class="btn-action view-btn" title="Voir détails">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      </button>
+                      <button (click)="openStatutModal(ecole)" class="btn-action edit-btn" title="Changer statut">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      </button>
+                      <button (click)="openAbonnementModal(ecole)" class="btn-action abo-btn" title="Configurer abonnement">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="empty-cell">Aucun établissement trouvé.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- ===================== TAB: STATISTIQUES ===================== -->
+      @if (activeTab() === 'statistiques') {
+        @if (isLoadingStats()) {
+          <div class="loading-box"><div class="spinner"></div><p>Chargement des statistiques...</p></div>
+        } @else if (stats()) {
+          <div class="stats-grid">
+            <div class="stat-card purple">
+              <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+              </div>
+              <div class="stat-value">{{ stats().total_ecoles ?? stats().ecoles ?? 0 }}</div>
+              <div class="stat-label">Établissements</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              </div>
+              <div class="stat-value">{{ stats().total_utilisateurs ?? stats().utilisateurs ?? 0 }}</div>
+              <div class="stat-label">Utilisateurs</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+              </div>
+              <div class="stat-value">{{ stats().total_etudiants ?? stats().etudiants ?? 0 }}</div>
+              <div class="stat-label">Étudiants</div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+              </div>
+              <div class="stat-value">{{ stats().ecoles_actives ?? stats().abonnements_actifs ?? 0 }}</div>
+              <div class="stat-label">Abonnements actifs</div>
+            </div>
+          </div>
+        } @else {
+          <div class="empty-state">Aucune statistique disponible.</div>
+        }
+      }
+
+    </div>
+  </main>
+</div>
+
+<!-- ===================== MODAL: DÉTAIL ÉCOLE ===================== -->
+@if (showDetailModal()) {
+  <div class="modal-overlay" (click)="closeDetailModal()">
+    <div class="modal-card large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h4>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+          Détails de l'établissement
+        </h4>
+        <button (click)="closeDetailModal()" class="btn-close">✕</button>
+      </div>
+      @if (isLoadingDetail()) {
+        <div class="loading-box"><div class="spinner"></div></div>
+      } @else if (selectedEcole()) {
+        <div class="detail-grid">
+          <div class="detail-row"><span class="detail-label">Nom</span><span class="detail-value">{{ selectedEcole().nom }}</span></div>
+          <div class="detail-row"><span class="detail-label">Sous-domaine</span><span class="detail-value"><code>{{ selectedEcole().sous_domaine }}</code></span></div>
+          <div class="detail-row"><span class="detail-label">Email contact</span><span class="detail-value">{{ selectedEcole().email_contact || '—' }}</span></div>
+          <div class="detail-row"><span class="detail-label">Téléphone</span><span class="detail-value">{{ selectedEcole().telephone || '—' }}</span></div>
+          <div class="detail-row"><span class="detail-label">Adresse</span><span class="detail-value">{{ selectedEcole().adresse || '—' }}</span></div>
+          <div class="detail-row"><span class="detail-label">Statut</span><span class="detail-value"><span class="status-badge" [ngClass]="getStatutClass(selectedEcole().statut)">{{ selectedEcole().statut || 'actif' }}</span></span></div>
+          <div class="detail-row"><span class="detail-label">Abonnement</span><span class="detail-value"><span class="status-badge" [ngClass]="getAbonnementClass(selectedEcole().statut_abonnement)">{{ selectedEcole().statut_abonnement || 'essai' }}</span></span></div>
+          <div class="detail-row"><span class="detail-label">Date expiration</span><span class="detail-value">{{ selectedEcole().date_expiration_abonnement || '—' }}</span></div>
+          <div class="detail-row"><span class="detail-label">Créé le</span><span class="detail-value">{{ selectedEcole().created_at | date:'dd/MM/yyyy' }}</span></div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- ===================== MODAL: CHANGER STATUT ===================== -->
+@if (showStatutModal()) {
+  <div class="modal-overlay" (click)="closeStatutModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h4>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          Modifier le statut
+        </h4>
+        <button (click)="closeStatutModal()" class="btn-close">✕</button>
+      </div>
+      <p class="modal-subtitle">École : <strong>{{ selectedEcole()?.nom }}</strong></p>
+      @if (statutError()) {
+        <div class="alert alert-danger">{{ statutError() }}</div>
+      }
+      <form [formGroup]="statutForm" (ngSubmit)="updateStatut()" class="modal-form">
+        <div class="form-group">
+          <label for="sa_statut">Nouveau statut</label>
+          <select id="sa_statut" formControlName="statut">
+            <option value="actif">Actif</option>
+            <option value="suspendu">Suspendu</option>
+            <option value="inactif">Inactif</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="closeStatutModal()" class="btn-cancel">Annuler</button>
+          <button type="submit" class="btn-save" [disabled]="isUpdatingStatut() || statutForm.invalid">
+            @if (isUpdatingStatut()) { <span class="spinner-sm"></span> } Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- ===================== MODAL: CONFIGURER ABONNEMENT ===================== -->
+@if (showAbonnementModal()) {
+  <div class="modal-overlay" (click)="closeAbonnementModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h4>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Configurer l'abonnement
+        </h4>
+        <button (click)="closeAbonnementModal()" class="btn-close">✕</button>
+      </div>
+      <p class="modal-subtitle">École : <strong>{{ selectedEcole()?.nom }}</strong></p>
+      @if (abonnementError()) {
+        <div class="alert alert-danger">{{ abonnementError() }}</div>
+      }
+      <form [formGroup]="abonnementForm" (ngSubmit)="updateAbonnement()" class="modal-form">
+        <div class="form-group">
+          <label for="sa_abo_statut">Statut abonnement</label>
+          <select id="sa_abo_statut" formControlName="statut_abonnement">
+            <option value="essai">Essai gratuit</option>
+            <option value="actif">Actif (payant)</option>
+            <option value="expire">Expiré</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sa_abo_date">Date d'expiration</label>
+          <input type="date" id="sa_abo_date" formControlName="date_expiration_abonnement">
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="closeAbonnementModal()" class="btn-cancel">Annuler</button>
+          <button type="submit" class="btn-save" [disabled]="isUpdatingAbonnement() || abonnementForm.invalid">
+            @if (isUpdatingAbonnement()) { <span class="spinner-sm"></span> } Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

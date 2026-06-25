@@ -1,0 +1,193 @@
+<div class="features-container">
+  <div class="features-header">
+    <div class="title-section">
+      <h3 class="flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg> Gestion des Matières</h3>
+      <p class="subtitle">Gérez les matières et leur coefficient selon chaque classe</p>
+    </div>
+    @if (isAdmin()) {
+      <button (click)="openCreateModal()" class="btn-primary flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg> Nouvelle Matière</button>
+    }
+  </div>
+
+  <div class="search-section">
+    <input type="text" [value]="searchQuery()" (input)="onSearch($event)"
+           placeholder="Rechercher par code ou libellé..." class="search-input">
+  </div>
+
+  @if (isLoading()) {
+    <div class="loader">
+      <div class="spinner"></div>
+      <p>Chargement des matières...</p>
+    </div>
+  } @else {
+    @if (matieres().length === 0) {
+      <div class="empty-state">
+        <p class="flex-align-center justify-center">Aucune matière enregistrée <svg class="icon" style="margin-left:8px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg></p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Code</th>
+              <th>Libellé</th>
+              <th>Coeff. par défaut</th>
+              <th>Classes affectées</th>
+              @if (isAdmin()) {
+                <th class="actions-col">Actions</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (matiere of matieres(); track matiere.id) {
+              <tr>
+                <td>#{{ matiere.id }}</td>
+                <td><span class="code-badge">{{ matiere.code }}</span></td>
+                <td class="font-semibold">{{ matiere.libelle }}</td>
+                <td><span class="coeff-chip">{{ matiere.coefficient }}</span></td>
+                <td>
+                  @if (isAdmin()) {
+                    <button (click)="openClasseModal(matiere)" class="btn-classes flex-align-center" title="Gérer les affectations par classe">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1v1H9V7zm5 0h1v1h-1V7zm-5 4h1v1H9v-1zm5 0h1v1h-1v-1zm-3 4H2v2h1v-2zm5 0h1v2h-1v-2z"></path></svg> Gérer par classe
+                    </button>
+                  } @else {
+                    <span class="classe-tag" style="background: rgba(255,255,255,0.05); color: var(--text-secondary);">Lecture seule</span>
+                  }
+                </td>
+                @if (isAdmin()) {
+                  <td class="actions-cell">
+                    <button (click)="openEditModal(matiere)" class="btn-action edit-btn" title="Modifier"><svg class="icon-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></button>
+                    <button (click)="deleteMatiere(matiere.id)" class="btn-action delete-btn" title="Supprimer"><svg class="icon-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- ── Modal Créer/Éditer Matière ──────────────────────────────── -->
+  @if (showModal()) {
+    <div class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h4 class="flex-align-center">
+            @if (isEditing()) {
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> Modifier la matière
+            } @else {
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg> Ajouter une matière
+            }
+          </h4>
+          <button (click)="closeModal()" class="btn-close">✕</button>
+        </div>
+
+        <form [formGroup]="matiereForm" (ngSubmit)="onSubmit()" class="modal-form">
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+
+          <div class="form-group">
+            <label for="code">Code de la matière</label>
+            <input type="text" id="code" formControlName="code" placeholder="ex: MAT-101" required>
+          </div>
+
+          <div class="form-group">
+            <label for="libelle">Libellé</label>
+            <input type="text" id="libelle" formControlName="libelle" placeholder="ex: Mathématiques" required>
+          </div>
+
+          <div class="form-group">
+            <label for="coefficient">Coefficient par défaut</label>
+            <input type="number" id="coefficient" formControlName="coefficient" min="0.5" step="0.5" required>
+            <small class="form-hint">Ce coefficient sera utilisé si aucun coefficient spécifique n'est défini pour une classe.</small>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeModal()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="matiereForm.invalid">
+              {{ isEditing() ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ── Modal Gestion des Coefficients par Classe ───────────────── -->
+  @if (showClasseModal()) {
+    <div class="modal-overlay">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <h4 class="flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1v1H9V7zm5 0h1v1h-1V7zm-5 4h1v1H9v-1zm5 0h1v1h-1v-1zm-3 4H2v2h1v-2zm5 0h1v2h-1v-2z"></path></svg> Coefficients par classe — <span style="color:var(--primary-color)">{{ selectedMatiereLibelle() }}</span></h4>
+          <button (click)="closeClasseModal()" class="btn-close">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Formulaire d'affectation -->
+          <form [formGroup]="affectForm" (ngSubmit)="submitAffectation()" class="affect-form">
+            <h5 class="sub-title flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg> Affecter à une classe</h5>
+            @if (errorMessage()) {
+              <div class="alert alert-danger">{{ errorMessage() }}</div>
+            }
+            @if (successMsg()) {
+              <div class="alert alert-success">{{ successMsg() }}</div>
+            }
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label>Classe</label>
+                <select formControlName="classe_id" required>
+                  <option value="">Sélectionner une classe</option>
+                  @for (cls of classes(); track cls.id) {
+                    <option [value]="cls.id">{{ cls.nom_classe }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group" style="width:140px">
+                <label>Coefficient</label>
+                <input type="number" formControlName="coefficient" min="0.5" step="0.5" required>
+              </div>
+              <div class="form-group" style="align-self:flex-end">
+                <button type="submit" class="btn-save" [disabled]="affectForm.invalid">Affecter</button>
+              </div>
+            </div>
+          </form>
+
+          <hr class="divider">
+
+          <!-- Tableau des affectations -->
+          <h5 class="sub-title flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg> Affectations actuelles</h5>
+          @if (isLoadingAffect()) {
+            <div class="loader-small"><div class="spinner"></div><p>Chargement...</p></div>
+          } @else if (affectations().length === 0) {
+            <div class="empty-state-sm">Cette matière n'est affectée à aucune classe pour l'instant.</div>
+          } @else {
+            <table class="premium-table">
+              <thead>
+                <tr>
+                  <th>Classe</th>
+                  <th style="text-align:center">Coefficient spécifique</th>
+                  <th style="text-align:center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (aff of affectations(); track aff.classe_id) {
+                  <tr>
+                    <td>{{ aff.nom_classe }}</td>
+                    <td style="text-align:center"><span class="coeff-chip">{{ aff.coefficient }}</span></td>
+                    <td style="text-align:center">
+                      <button (click)="detacherClasse(aff.classe_id)" class="btn-action delete-btn flex-align-center" title="Retirer"><svg class="icon-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg> Retirer</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

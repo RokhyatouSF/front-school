@@ -1,0 +1,468 @@
+<div class="features-container">
+  <div class="features-header">
+    <div class="title-section">
+      <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 8px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Configuration Globale</h3>
+      <p class="subtitle">Paramétrez le profil de l'école, les années académiques et les comptes utilisateurs</p>
+    </div>
+  </div>
+
+  <div class="tab-navigation">
+    <button (click)="activeTab.set('profil')" [class.active]="activeTab() === 'profil'" class="tab-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+      Profil
+    </button>
+    <button (click)="activeTab.set('academic')" [class.active]="activeTab() === 'academic'" class="tab-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      Cycles &amp; Calendriers
+    </button>
+    <button (click)="activeTab.set('users')" [class.active]="activeTab() === 'users'" class="tab-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      Utilisateurs
+    </button>
+    <button (click)="activeTab.set('security')" [class.active]="activeTab() === 'security'" class="tab-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+      Sécurité
+    </button>
+  </div>
+
+  <!-- ===================== TAB 1: PROFIL ===================== -->
+  @if (activeTab() === 'profil') {
+    <div class="settings-grid">
+      <form [formGroup]="schoolForm" (ngSubmit)="saveProfile()" class="settings-form-layout">
+        @if (profileSuccess()) {
+          <div class="alert alert-success">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            {{ profileSuccess() }}
+          </div>
+        }
+        @if (profileError()) {
+          <div class="alert alert-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            {{ profileError() }}
+          </div>
+        }
+
+        <div class="settings-sections-wrapper">
+          <!-- Section A: School Details -->
+          <div class="settings-card section-card">
+            <h5>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+              Détails de l'Établissement
+            </h5>
+            
+            <div class="form-group">
+              <label for="prof_nom">Nom de l'établissement</label>
+              <input type="text" id="prof_nom" formControlName="nom" placeholder="Nom de l'école" required>
+            </div>
+
+            <div class="form-row-double">
+              <div class="form-group">
+                <label for="prof_email">Email de contact</label>
+                <input type="email" id="prof_email" formControlName="email_contact" placeholder="contact@ecole.com">
+              </div>
+              <div class="form-group">
+                <label for="prof_phone">Téléphone</label>
+                <input type="text" id="prof_phone" formControlName="telephone" placeholder="Téléphone">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prof_adresse">Adresse physique</label>
+              <input type="text" id="prof_adresse" formControlName="adresse" placeholder="Adresse complète">
+            </div>
+
+            <div class="form-group">
+              <label for="prof_logo">Logo officiel</label>
+              <div class="file-upload-wrapper">
+                @if (logoUrl()) {
+                  <div class="logo-preview-box">
+                    <img [src]="logoUrl()" alt="Logo" class="school-logo-preview">
+                  </div>
+                }
+                <input type="file" id="prof_logo" (change)="onLogoFileChange($event)" accept="image/*" class="custom-file-input">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: AI Bulletin Template Settings -->
+          <div class="settings-card section-card ai-config-card">
+            <h5>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M12 2v9M8 5h8"></path><circle cx="12" cy="5" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg>
+              Assistant de Bulletin IA &amp; Signature
+            </h5>
+            <p class="section-description">
+              Uploadez une image modèle de bulletin de votre école (contenant votre logo local, cachets et zones de signature).
+              Notre IA analysera cette image pour restituer le même format exact avec cachets, signatures et alignement sur tous les bulletins générés.
+            </p>
+
+            <div class="form-group">
+              <label for="prof_modele">Image Modèle de Bulletin (PNG, JPG)</label>
+              <div class="file-upload-wrapper">
+                @if (modeleUrl()) {
+                  <div class="template-preview-box">
+                    <img [src]="modeleUrl()" alt="Modèle" class="bulletin-template-preview">
+                    <span class="preview-tag">Modèle actif</span>
+                  </div>
+                }
+                <input type="file" id="prof_modele" (change)="onModeleFileChange($event)" accept="image/*" class="custom-file-input">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prof_instructions">Instructions Spécifiques pour l'IA (Format, Marges...)</label>
+              <textarea id="prof_instructions" formControlName="instructions_ia_bulletin" 
+                        placeholder="Ex: Maintenir l'en-tête bleu marine, placer le cachet en bas à gauche à côté de la signature du Directeur. Respecter les marges de 20px..." 
+                        rows="4"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-section-footer">
+          <button type="submit" class="btn-primary" [disabled]="schoolForm.invalid || isLoadingProfile()">
+            @if (isLoadingProfile()) {
+              <span class="spinner"></span> Sauvegarde...
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              Mettre à jour la Configuration
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- ===================== TAB 2: ACADEMIC ===================== -->
+  @if (activeTab() === 'academic') {
+    <div class="academic-columns">
+      <!-- Années Académiques -->
+      <div class="settings-card academic-card">
+        <div class="card-title">
+          <h4>Années Académiques</h4>
+          <button (click)="showAnneeForm.set(!showAnneeForm())" class="btn-sm">
+            {{ showAnneeForm() ? 'Fermer' : '+ Ajouter' }}
+          </button>
+        </div>
+
+        @if (showAnneeForm()) {
+          <form [formGroup]="anneeForm" (ngSubmit)="createAnnee()" class="inline-form">
+            <input type="number" formControlName="annee_debut" placeholder="Année de début (ex: 2025)" required style="width: 100%;">
+            <button type="submit" class="btn-primary" [disabled]="anneeForm.invalid" style="margin-top: 10px; width: 100%;">Enregistrer</button>
+          </form>
+        }
+
+        <div class="items-list">
+          @for (a of annees(); track a.id) {
+            <div class="item-row">
+              @if (editingAnneeId() === a.id) {
+                <form [formGroup]="editAnneeForm" (ngSubmit)="updateAnnee(a.id)" class="edit-inline-form">
+                  <input type="number" formControlName="annee_debut" style="width: 120px;">
+                  <button type="submit" class="btn-icon-save" title="Sauvegarder">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" (click)="cancelEditAnnee()" class="btn-icon-del" title="Annuler">✕</button>
+                </form>
+              } @else {
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    {{ a.annee_debut }} - {{ a.annee_fin }}
+                  </span>
+                  @if (activeAnneeId() === a.id) {
+                    <span class="badge-active-year">Active</span>
+                  }
+                </div>
+                <div class="item-actions">
+                  @if (activeAnneeId() !== a.id) {
+                    <button type="button" (click)="definirAnneeActive(a.id)" class="btn-activate" title="Définir comme active">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                      Activer
+                    </button>
+                  }
+                  <button (click)="startEditAnnee(a)" class="btn-icon-edit" title="Modifier">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button (click)="deleteAnnee(a.id)" class="btn-icon-del" title="Supprimer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                  </button>
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="empty-hint">Aucune année scolaire configurée.</p>
+          }
+        </div>
+      </div>
+
+      <!-- Semestres / Trimestres -->
+      <div class="settings-card academic-card">
+        <div class="card-title">
+          <h4>Semestres / Trimestres</h4>
+          <button (click)="showSemestreForm.set(!showSemestreForm())" class="btn-sm">
+            {{ showSemestreForm() ? 'Fermer' : '+ Ajouter' }}
+          </button>
+        </div>
+
+        @if (showSemestreForm()) {
+          <form [formGroup]="semestreForm" (ngSubmit)="createSemestre()" class="inline-form">
+            <input type="text" formControlName="nom_semestre" placeholder="Nom du semestre (ex: Semestre 1)" required>
+            <button type="submit" class="btn-primary" [disabled]="semestreForm.invalid" style="margin-top: 10px; width: 100%;">Enregistrer</button>
+          </form>
+        }
+
+        <div class="items-list">
+          @for (s of semestres(); track s.id) {
+            <div class="item-row">
+              @if (editingSemestreId() === s.id) {
+                <form [formGroup]="editSemestreForm" (ngSubmit)="updateSemestre(s.id)" class="edit-inline-form">
+                  <input type="text" formControlName="nom_semestre" style="flex: 1;">
+                  <button type="submit" class="btn-icon-save" title="Sauvegarder">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </button>
+                  <button type="button" (click)="cancelEditSemestre()" class="btn-icon-del" title="Annuler">✕</button>
+                </form>
+              } @else {
+                <span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: -2px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                  {{ s.nom_semestre }}
+                </span>
+                <div class="item-actions">
+                  <button (click)="startEditSemestre(s)" class="btn-icon-edit" title="Modifier">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button (click)="deleteSemestre(s.id)" class="btn-icon-del" title="Supprimer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                  </button>
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="empty-hint">Aucun semestre configuré.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===================== TAB 3: UTILISATEURS ===================== -->
+  @if (activeTab() === 'users') {
+    <div class="features-container" style="gap: 15px;">
+      <div style="display: flex; justify-content: flex-end;">
+        <button (click)="openUserModal()" class="btn-primary">+ Créer un Compte</button>
+      </div>
+
+      @if (isLoadingUsers()) {
+        <div class="loader">
+          <div class="spinner"></div>
+          <p>Chargement des comptes...</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Adresse email</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of usersList(); track u.id) {
+                <tr>
+                  <td class="font-semibold">{{ u.name }}</td>
+                  <td>{{ u.email }}</td>
+                  <td>
+                    <span class="role-badge" [class.badge-admin]="u.role === 'Administrateur'" [class.badge-prof]="u.role === 'Enseignant'">
+                      {{ u.role || 'Utilisateur' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="user-status-tag" [class.active-user]="u.is_active">
+                      {{ u.is_active ? 'Actif' : 'Désactivé' }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <button (click)="toggleUserStatus(u)" class="btn-action edit-btn" title="{{ u.is_active ? 'Désactiver' : 'Activer' }}" [disabled]="u.is_super_admin">
+                      @if (u.is_active) {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                      } @else {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      }
+                    </button>
+                    <button (click)="openRoleModal(u)" class="btn-action role-btn" title="Changer le rôle" [disabled]="u.is_super_admin">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </button>
+                    <button (click)="resetUserPassword(u)" class="btn-action reset-btn" title="Réinitialiser le mot de passe" [disabled]="isResettingPassword() === u.id || u.is_super_admin">
+                      @if (isResettingPassword() === u.id) {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                      } @else {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+                      }
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ===================== TAB 4: SÉCURITÉ ===================== -->
+  @if (activeTab() === 'security') {
+    <div class="settings-card">
+      <div class="security-header">
+        <h4>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          Changer mon mot de passe
+        </h4>
+        <p class="security-subtitle">Modifiez votre mot de passe de connexion. Votre session restera active.</p>
+      </div>
+
+      <form [formGroup]="securityForm" (ngSubmit)="changePassword()" class="settings-form">
+        @if (securitySuccess()) {
+          <div class="alert alert-success">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            {{ securitySuccess() }}
+          </div>
+        }
+        @if (securityError()) {
+          <div class="alert alert-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            {{ securityError() }}
+          </div>
+        }
+
+        <div class="form-group">
+          <label for="sec_current">Mot de passe actuel</label>
+          <input type="password" id="sec_current" formControlName="current_password" placeholder="Votre mot de passe actuel" required>
+        </div>
+
+        <div class="form-group">
+          <label for="sec_new">Nouveau mot de passe</label>
+          <input type="password" id="sec_new" formControlName="new_password" placeholder="Minimum 8 caractères" required>
+          @if (securityForm.get('new_password')?.invalid && securityForm.get('new_password')?.touched) {
+            <span class="field-error">Le mot de passe doit contenir au moins 8 caractères.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="sec_confirm">Confirmer le nouveau mot de passe</label>
+          <input type="password" id="sec_confirm" formControlName="new_password_confirmation" placeholder="Répétez le nouveau mot de passe" required>
+          @if (securityForm.hasError('mismatch') && securityForm.get('new_password_confirmation')?.touched) {
+            <span class="field-error">Les mots de passe ne correspondent pas.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="securityForm.invalid || isLoadingSecurity()">
+          @if (isLoadingSecurity()) {
+            <span class="spinner"></span> Modification...
+          } @else {
+            Changer le mot de passe
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 6px; vertical-align: -2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          }
+        </button>
+      </form>
+    </div>
+  }
+
+  <!-- ===================== MODAL: CRÉER UTILISATEUR ===================== -->
+  @if (showUserModal()) {
+    <div class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+            Créer un Utilisateur Interne
+          </h4>
+          <button (click)="closeUserModal()" class="btn-close">✕</button>
+        </div>
+
+        <form [formGroup]="userForm" (ngSubmit)="createUser()" class="modal-form">
+          @if (userErrorMessage()) {
+            <div class="alert alert-danger">{{ userErrorMessage() }}</div>
+          }
+
+          <div class="form-group">
+            <label for="usr_name">Nom complet</label>
+            <input type="text" id="usr_name" formControlName="name" placeholder="ex: Modou Sall" required>
+          </div>
+
+          <div class="form-group">
+            <label for="usr_email">Adresse email</label>
+            <input type="email" id="usr_email" formControlName="email" placeholder="ex: modou@ecole.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="usr_role">Rôle assigné</label>
+            <select id="usr_role" formControlName="role" required>
+              <option value="Administrateur">Administrateur</option>
+              <option value="Enseignant">Enseignant</option>
+              <option value="Utilisateur">Utilisateur</option>
+            </select>
+          </div>
+
+          <div class="form-row" style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+              <label for="usr_pass">Mot de passe</label>
+              <input type="password" id="usr_pass" formControlName="password" placeholder="••••••••" required>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="usr_confirm">Confirmation</label>
+              <input type="password" id="usr_confirm" formControlName="password_confirmation" placeholder="••••••••" required>
+            </div>
+          </div>
+          @if (userForm.hasError('mismatch') && userForm.get('password_confirmation')?.touched) {
+            <span style="color: #f87171; font-size: 12px; margin-top: -10px;">Les mots de passe ne correspondent pas.</span>
+          }
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeUserModal()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="userForm.invalid">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ===================== MODAL: CHANGER RÔLE ===================== -->
+  @if (showRoleModal()) {
+    <div class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h4>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: -2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Modifier le rôle
+          </h4>
+          <button (click)="closeRoleModal()" class="btn-close">✕</button>
+        </div>
+        <p class="modal-subtitle">Utilisateur : <strong>{{ selectedUser()?.name }}</strong></p>
+
+        @if (roleError()) {
+          <div class="alert alert-danger">{{ roleError() }}</div>
+        }
+
+        <form [formGroup]="roleForm" (ngSubmit)="updateUserRole()" class="modal-form">
+          <div class="form-group">
+            <label for="change_role">Nouveau rôle</label>
+            <select id="change_role" formControlName="role" required>
+              <option value="Administrateur">Administrateur</option>
+              <option value="Enseignant">Enseignant</option>
+              <option value="Utilisateur">Utilisateur</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="closeRoleModal()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="roleForm.invalid || isUpdatingRole()">
+              @if (isUpdatingRole()) { <span class="spinner-sm"></span> } Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

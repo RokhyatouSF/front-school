@@ -1,0 +1,154 @@
+<div class="features-container">
+  <div class="features-header">
+    <div class="title-section">
+      <h3 class="flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> Livrables & Bulletins Validés</h3>
+      <p class="subtitle">Consultez les relevés signés électroniquement, téléchargez les versions imprimables ou exportez la liste</p>
+    </div>
+    @if (isAdmin()) {
+      <div style="display: flex; gap: 10px;">
+        <button (click)="exportBulletinsCsv()" class="btn-secondary-action flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> Exporter Bulletins CSV</button>
+        <button (click)="openValidationModal()" class="btn-primary flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> Valider & Signer un Bulletin</button>
+      </div>
+    }
+  </div>
+
+  <div class="filter-section" style="display: flex; gap: 15px; flex-wrap: wrap;">
+    <select [value]="filterClasseId()" (change)="onClasseFilterChange($event)" class="search-input" style="max-width: 250px;">
+      <option value="">Toutes les classes</option>
+      @for (c of classes(); track c.id) {
+        <option [value]="c.id">{{ c.nom_classe }}</option>
+      }
+    </select>
+
+    <select [value]="filterSemestreId()" (change)="onSemestreFilterChange($event)" class="search-input" style="max-width: 250px;">
+      <option value="">Tous les semestres</option>
+      @for (s of semestres(); track s.id) {
+        <option [value]="s.id">{{ s.nom_semestre }}</option>
+      }
+    </select>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loader">
+      <div class="spinner"></div>
+      <p>Chargement des bulletins...</p>
+    </div>
+  } @else {
+    @if (bulletins().length === 0) {
+      <div class="empty-state">
+        <p class="flex-align-center justify-center">Aucun bulletin généré ou trouvé <svg class="icon" style="margin-left:8px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg></p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Élève</th>
+              <th>Classe</th>
+              <th>Semestre</th>
+              <th>Moyenne</th>
+              <th>Appréciation</th>
+              <th>Signé</th>
+              <th class="actions-col">Fiche</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of bulletins(); track b.id) {
+              <tr>
+                <td>#{{ b.id }}</td>
+                <td class="font-semibold">{{ b.etudiant?.prenom_etd }} {{ b.etudiant?.nom_etd }}</td>
+                <td>{{ b.classe?.nom_classe }}</td>
+                <td>{{ b.semestre?.nom_semestre }}</td>
+                <td class="font-semibold text-indigo">{{ b.moyenne_generale }} / 20</td>
+                <td>
+                  <span class="appreciation-tag" 
+                        [class.tag-excellent]="b.appreciation_automatique === 'Très Bien' || b.appreciation_automatique === 'Bien'"
+                        [class.tag-passable]="b.appreciation_automatique === 'Assez Bien' || b.appreciation_automatique === 'Passable'"
+                        [class.tag-insuf]="b.appreciation_automatique === 'Insuffisant'">
+                    {{ b.appreciation_automatique }}
+                  </span>
+                </td>
+                <td>
+                  <span class="sign-tag" [class.signed]="b.est_valide_directeur">
+                    {{ b.est_valide_directeur ? '✓ Validé' : 'Non validé' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button (click)="downloadPdf(b)" class="btn-action download-btn" title="Télécharger le PDF"><svg class="icon-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <!-- Validation Modal Overlay -->
+  @if (showModal()) {
+    <div class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h4 class="flex-align-center"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> Valider et Signer le Bulletin</h4>
+          <button (click)="closeModal()" class="btn-close">✕</button>
+        </div>
+        
+        <form [formGroup]="validationForm" (ngSubmit)="onSubmit()" class="modal-form">
+          @if (errorMessage()) {
+            <div class="alert alert-danger">{{ errorMessage() }}</div>
+          }
+          @if (successMessage()) {
+            <div class="alert alert-success">{{ successMessage() }}</div>
+          }
+
+          <div class="form-group">
+            <label for="val_classe_id">Classe</label>
+            <select id="val_classe_id" formControlName="classe_id" (change)="onValidationClassChange()" required>
+              <option value="">Sélectionner une classe</option>
+              @for (c of classes(); track c.id) {
+                <option [value]="c.id">{{ c.nom_classe }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="val_etudiant_id">Élève</label>
+            <select id="val_etudiant_id" formControlName="etudiant_id" required>
+              <option value="">Sélectionner un élève</option>
+              @for (e of etudiants(); track e.id) {
+                <option [value]="e.id">{{ e.prenom_etd }} {{ e.nom_etd }} (Carte: {{ e.numCard }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="val_semestre_id">Semestre</label>
+            <select id="val_semestre_id" formControlName="semestre_id" required>
+              <option value="">Sélectionner un semestre</option>
+              @for (s of semestres(); track s.id) {
+                <option [value]="s.id">{{ s.nom_semestre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="commentaire_enseignant">Appréciation / Commentaire de la direction</label>
+            <textarea id="commentaire_enseignant" formControlName="commentaire_enseignant" placeholder="ex: Excellent travail ce semestre, continuez ainsi !" rows="3"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeModal()" class="btn-cancel">Annuler</button>
+            <button type="submit" class="btn-save" [disabled]="validationForm.invalid || isSaving()">
+              @if (isSaving()) {
+                <span class="spinner"></span> Signature...
+              } @else {
+                <span class="flex-align-center">Valider & Signer <svg class="icon" style="margin-left:8px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg></span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

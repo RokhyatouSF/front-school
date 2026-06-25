@@ -1,0 +1,74 @@
+<div class="verify-container">
+  <div class="verify-card" [class.success]="isAuthentic()" [class.error]="!isAuthentic() && !isLoading()">
+    @if (isLoading()) {
+      <div class="loader">
+        <div class="spinner"></div>
+        <p>Vérification de la signature cryptographique...</p>
+      </div>
+    } @else {
+      @if (isAuthentic()) {
+        <div class="verify-header">
+          <div class="icon-circle check">✓</div>
+          <h2>Document Authentique</h2>
+          <span class="secure-badge">🔒 Certifié Conforme</span>
+        </div>
+
+        <div class="verify-body">
+          <p class="intro-text">Ce relevé de notes a été certifié par l'établissement scolaire et est conforme aux registres officiels.</p>
+          
+          <div class="details-grid">
+            <div class="detail-row">
+              <span class="label">Établissement</span>
+              <span class="value font-semibold">{{ bulletinData()?.ecole?.nom }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Étudiant</span>
+              <span class="value font-semibold">{{ bulletinData()?.etudiant?.prenom }} {{ bulletinData()?.etudiant?.nom }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">N° de Carte</span>
+              <span class="value">{{ bulletinData()?.etudiant?.numCard }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Classe</span>
+              <span class="value">{{ bulletinData()?.classe?.nom }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Moyenne Générale</span>
+              <span class="value text-indigo font-bold">{{ bulletinData()?.moyenne_generale }} / 20</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Rang</span>
+              <span class="value text-pink font-bold">{{ bulletinData()?.rang }}<sup>{{ bulletinData()?.rang === 1 ? 'er' : 'ème' }}</sup></span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Mention</span>
+              <span class="value">{{ bulletinData()?.appreciation }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Certifié le</span>
+              <span class="value">{{ bulletinData()?.date_validation }}</span>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="verify-header">
+          <div class="icon-circle cross">✕</div>
+          <h2>Document Invalide</h2>
+          <span class="secure-badge badge-red">⚠️ Signature Altérée</span>
+        </div>
+
+        <div class="verify-body">
+          <p class="intro-text text-red">Attention, la clé de signature de ce document est introuvable ou a été modifiée.</p>
+          <div class="alert-box">
+            <p>{{ errorMessage() }}</p>
+          </div>
+        </div>
+      }
+
+      <div class="verify-footer">
+        <p>Portail de certification sécurisé cryptographiquement. Xam-Xam © 2026</p>
+      </div>
+    }
+  </div>
+</div>
